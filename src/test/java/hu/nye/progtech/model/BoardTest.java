@@ -105,4 +105,55 @@ class BoardTest {
         assertFalse(board.isGameWon("NON_EXISTING"));
         assertFalse(board.isGameWon("C"));
     }
+
+    @Test
+    void testMoveVehicleSuccessHorizontalAndVertical() {
+        Vehicle horizontalVehicle = new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(2, 1));
+        Vehicle verticalVehicle = new Vehicle("V", 2, Orientation.VERTICAL, new Position(0, 0));
+        board.addVehicle(horizontalVehicle);
+        board.addVehicle(verticalVehicle);
+
+        assertTrue(board.moveVehicle("A", 2));
+        assertEquals(new Position(2, 3), horizontalVehicle.getFrontPosition());
+
+        assertTrue(board.moveVehicle("A", -1));
+        assertEquals(new Position(2, 2), horizontalVehicle.getFrontPosition());
+
+        assertTrue(board.moveVehicle("V", 2));
+        assertEquals(new Position(2, 0), verticalVehicle.getFrontPosition());
+    }
+
+    @Test
+    void testMoveVehicleFailsWhenZeroStepsOrNotFound() {
+        Vehicle vehicle = new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(2, 1));
+        board.addVehicle(vehicle);
+
+        assertFalse(board.moveVehicle("A", 0));
+        assertFalse(board.moveVehicle("UNKNOWN", 1));
+        assertEquals(new Position(2, 1), vehicle.getFrontPosition());
+    }
+
+    @Test
+    void testMoveVehicleFailsWhenOutOfBounds() {
+        Vehicle vehicle = new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(2, 4));
+        board.addVehicle(vehicle);
+
+        assertFalse(board.moveVehicle("A", 1));
+        assertFalse(board.moveVehicle("A", -5));
+        assertEquals(new Position(2, 4), vehicle.getFrontPosition());
+    }
+
+    @Test
+    void testMoveVehicleFailsWhenBlockedOrJumpingOverObstacle() {
+        Vehicle carA = new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(2, 0));
+        Vehicle obstacle = new Vehicle("O", 2, Orientation.VERTICAL, new Position(1, 2));
+        board.addVehicle(carA);
+        board.addVehicle(obstacle);
+
+        // Közvetlen ütközés: a következő mezőn akadály van
+        assertFalse(board.moveVehicle("A", 1));
+        // Átugrás kísérlete: nem ugorhatja át az akadályt
+        assertFalse(board.moveVehicle("A", 3));
+        assertEquals(new Position(2, 0), carA.getFrontPosition());
+    }
 }

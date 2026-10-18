@@ -58,6 +58,55 @@ public class Board {
     return null;
   }
 
+  public boolean moveVehicle(String vehicleId, int steps) {
+    if (steps == 0) {
+      return false;
+    }
+
+    Vehicle vehicle = findVehicle(vehicleId);
+    if (vehicle == null) {
+      return false;
+    }
+
+    int stepsDirection = steps > 0 ? 1 : -1;
+    int totalSteps = Math.abs(steps);
+    Position currentFront = vehicle.getFrontPosition();
+
+    for (int i = 0; i < totalSteps; i++) {
+      Position newFront;
+      if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
+        newFront = new Position(currentFront.row(), currentFront.col() + stepsDirection);
+      } else {
+        newFront = new Position(currentFront.row() + stepsDirection, currentFront.col());
+      }
+      Vehicle stepVehicle = new Vehicle(
+          vehicle.getId(), vehicle.getLength(), vehicle.getOrientation(), newFront);
+
+      for (Position pos : stepVehicle.getOccupiedPositions()) {
+        if (!isInsideBoard(pos) || isOccupiedByAnotherVehicle(pos, vehicleId)) {
+          return false;
+        }
+      }
+      currentFront = newFront;
+    }
+
+    vehicle.setFrontPosition(currentFront);
+    return true;
+  }
+
+
+  private boolean isOccupiedByAnotherVehicle(Position pos, String vehicleId) {
+    for (Vehicle v : vehicles) {
+      if (v.getId().equals(vehicleId)) {
+        continue;
+      }
+      if (v.getOccupiedPositions().contains(pos)) {
+        return true;
+      }
+    }
+    return false;
+  }
+
   // Ellenőrzi, hogy a megadott azonosítójú céljármű elérte-e a kijáratot
   public boolean isGameWon(String vehicleId) {
     Vehicle vehicle = findVehicle(vehicleId);
