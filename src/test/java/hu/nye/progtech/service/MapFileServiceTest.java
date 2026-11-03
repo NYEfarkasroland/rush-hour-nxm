@@ -1,0 +1,110 @@
+package hu.nye.progtech.service;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+
+import hu.nye.progtech.model.Board;
+import hu.nye.progtech.model.Orientation;
+import hu.nye.progtech.model.Position;
+import hu.nye.progtech.model.Vehicle;
+import java.io.BufferedReader;
+import java.io.IOException;
+import java.io.StringReader;
+import java.io.StringWriter;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.DisplayName;
+import org.junit.jupiter.api.Test;
+
+class MapFileServiceTest {
+
+  private MapFileService service;
+
+  @BeforeEach
+  void setUp() {
+    service = new MapFileService();
+  }
+
+  @Test
+  @DisplayName("Az alapértelmezett pálya 6x12-es és tartalmazza a célautókat")
+  void testCreateDefaultBoard() {
+    Board board = service.createDefaultBoard();
+
+    assertEquals(6, board.getRows());
+    assertEquals(12, board.getCols());
+    assertNotNull(board.findVehicle("A"));
+    assertNotNull(board.findVehicle("B"));
+    assertEquals(5, board.getVehicles().size());
+  }
+
+  @Test
+  @DisplayName("Szöveges bemenet sikeres beolvasása táblává")
+  void testReadBoardSuccessful() throws IOException {
+    String input =
+        "4 6\n"
+        + "A 2 HORIZONTAL 1 0\n"
+        + "1 2 VERTICAL 0 3\n";
+
+    BufferedReader reader = new BufferedReader(new StringReader(input));
+    Board board = service.readBoard(reader);
+
+    assertEquals(4, board.getRows());
+    assertEquals(6, board.getCols());
+    assertEquals(2, board.getVehicles().size());
+
+    Vehicle carA = board.findVehicle("A");
+    assertNotNull(carA);
+    assertEquals(Orientation.HORIZONTAL, carA.getOrientation());
+    assertEquals(new Position(1, 0), carA.getFrontPosition());
+  }
+
+  @Test
+  @DisplayName("Üres bemenet esetén IOException kivételt dob")
+  void testReadBoardEmptyThrowsException() {
+    BufferedReader reader = new BufferedReader(new StringReader(""));
+    assertThrows(IOException.class, () -> service.readBoard(reader));
+  }
+
+  @Test
+  @DisplayName("Létező resource fájl (map.txt) sikeres betöltése")
+  void testLoadMapFromResourceExisting() {
+    Board board = service.loadMapFromResource("map.txt");
+
+    assertEquals(6, board.getRows());
+    assertEquals(12, board.getCols());
+    assertNotNull(board.findVehicle("A"));
+    assertNotNull(board.findVehicle("B"));
+  }
+
+  @Test
+  @DisplayName("Nem létező fájl esetén a default pályát adja vissza (biztonsági mentőöv)")
+  void testLoadMapFromResourceNonExistingFallsBackToDefault() {
+    Board board = service.loadMapFromResource("nem_letezo_fajl.txt");
+
+    assertEquals(6, board.getRows());
+    assertEquals(12, board.getCols());
+    assertNotNull(board.findVehicle("A"));
+    assertEquals(5, board.getVehicles().size());
+  }
+
+  @Test
+  @DisplayName("Pálya mentése és visszatöltése (oda-vissza teszt)")
+  void testSaveAndReloadBoard() throws IOException {
+    Board original = new Board(5, 8);
+    original.addVehicle(new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(1, 1)));
+    original.addVehicle(new Vehicle("2", 3, Orientation.VERTICAL, new Position(0, 4)));
+
+    StringWriter writer = new StringWriter();
+    service.saveBoard(original, writer);
+
+    String savedText = writer.toString();
+    BufferedReader reader = new BufferedReader(new StringReader(savedText));
+    Board reloaded = service.readBoard(reader);
+
+    assertEquals(original.getRows(), reloaded.getRows());
+    assertEquals(original.getCols(), reloaded.getCols());
+    assertEquals(original.getVehicles().size(), reloaded.getVehicles().size());
+    assertEquals(original.findVehicle("A").getFrontPosition(),
+        reloaded.findVehicle("A").getFrontPosition());
+  }
+}
