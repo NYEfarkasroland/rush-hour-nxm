@@ -19,11 +19,11 @@ public class MapFileService {
   // Alapértelmezett beégetett pálya, ha nincs meg a fájl
   public Board createDefaultBoard() {
     Board board = new Board();
-    board.addVehicle(new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(2, 1)));
-    board.addVehicle(new Vehicle("B", 2, Orientation.HORIZONTAL, new Position(3, 9)));
-    board.addVehicle(new Vehicle("1", 3, Orientation.VERTICAL, new Position(1, 4)));
-    board.addVehicle(new Vehicle("2", 2, Orientation.VERTICAL, new Position(2, 7)));
-    board.addVehicle(new Vehicle("3", 3, Orientation.HORIZONTAL, new Position(5, 3)));
+    board.addVehicle(new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(1, 0)));
+    board.addVehicle(new Vehicle("B", 2, Orientation.HORIZONTAL, new Position(2, 10)));
+    board.addVehicle(new Vehicle("1", 3, Orientation.VERTICAL, new Position(0, 4)));
+    board.addVehicle(new Vehicle("2", 2, Orientation.VERTICAL, new Position(1, 7)));
+    board.addVehicle(new Vehicle("3", 3, Orientation.HORIZONTAL, new Position(4, 3)));
     return board;
   }
 

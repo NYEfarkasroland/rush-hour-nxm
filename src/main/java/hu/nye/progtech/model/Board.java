@@ -31,12 +31,8 @@ public class Board {
   }
 
   public boolean isPositionOccupied(Position position) {
-    for (Vehicle vehicle : vehicles) {
-      if (vehicle.getOccupiedPositions().contains(position)) {
-        return true;
-      }
-    }
-    return false;
+    return vehicles.stream()
+        .anyMatch(vehicle -> vehicle.getOccupiedPositions().contains(position));
   }
 
   public boolean addVehicle(Vehicle vehicle) {
@@ -50,12 +46,10 @@ public class Board {
   }
 
   public Vehicle findVehicle(String vehicleId) {
-    for (Vehicle vehicle : vehicles) {
-      if (vehicle.getId().equals(vehicleId)) {
-        return vehicle;
-      }
-    }
-    return null;
+    return vehicles.stream()
+        .filter(v -> v.getId().equals(vehicleId))
+        .findFirst()
+        .orElse(null);
   }
 
   public boolean moveVehicle(String vehicleId, int steps) {
