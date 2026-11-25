@@ -8,6 +8,8 @@ public class GameState {
   private Board board;
   private GamePhase phase = GamePhase.PLAYING;
   private boolean exitRequested = false;
+  private String playerName = "Játékos";
+  private boolean lastMoveSuccessful = false;
 
   public GameState(Board board) {
     this.board = board;
@@ -35,5 +37,21 @@ public class GameState {
 
   public void setExitRequested(boolean exitRequested) {
     this.exitRequested = exitRequested;
+  }
+
+  public String getPlayerName() {
+    return playerName;
+  }
+
+  public void setPlayerName(String playerName) {
+    this.playerName = playerName;
+  }
+
+  public boolean isLastMoveSuccessful() {
+    return lastMoveSuccessful;
+  }
+
+  public void setLastMoveSuccessful(boolean lastMoveSuccessful) {
+    this.lastMoveSuccessful = lastMoveSuccessful;
   }
 }

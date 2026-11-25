@@ -25,6 +25,8 @@ class GameStateTest {
     assertEquals(initialBoard, gameState.getBoard());
     assertEquals(GamePhase.PLAYING, gameState.getPhase());
     assertFalse(gameState.isExitRequested());
+    assertEquals("Játékos", gameState.getPlayerName());
+    assertFalse(gameState.isLastMoveSuccessful());
   }
 
   @Test
@@ -39,6 +41,12 @@ class GameStateTest {
 
     gameState.setExitRequested(true);
     assertTrue(gameState.isExitRequested());
+
+    gameState.setPlayerName("Roland");
+    assertEquals("Roland", gameState.getPlayerName());
+
+    gameState.setLastMoveSuccessful(true);
+    assertTrue(gameState.isLastMoveSuccessful());
   }
 
   @Test

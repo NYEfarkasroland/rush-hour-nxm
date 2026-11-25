@@ -1,0 +1,92 @@
+package hu.nye.progtech.engine;
+
+import hu.nye.progtech.command.CommandRegistry;
+import hu.nye.progtech.command.CommandRegistry.MatchedResult;
+import hu.nye.progtech.model.GamePhase;
+import hu.nye.progtech.model.GameState;
+import hu.nye.progtech.service.BoardService;
+import hu.nye.progtech.ui.BoardRenderer;
+import java.util.Scanner;
+
+/**
+ * A játék fő parancssori ciklusát vezérlő osztály.
+ */
+public class GameEngine {
+
+  private final GameState state;
+  private final BoardService boardService;
+  private final BoardRenderer boardRenderer;
+  private final CommandRegistry commandRegistry;
+  private final Scanner scanner;
+
+  public GameEngine(
+      GameState state,
+      BoardService boardService,
+      BoardRenderer boardRenderer,
+      CommandRegistry commandRegistry,
+      Scanner scanner) {
+    this.state = state;
+    this.boardService = boardService;
+    this.boardRenderer = boardRenderer;
+    this.commandRegistry = commandRegistry;
+    this.scanner = scanner;
+  }
+
+  public void start() {
+    System.out.print("Add meg a játékos neved: ");
+    if (!scanner.hasNextLine()) {
+      return;
+    }
+    String name = scanner.nextLine().trim();
+    if (!name.isEmpty()) {
+      state.setPlayerName(name);
+    }
+
+    System.out.println("\nÜdvözlünk, " + state.getPlayerName() + "! Kezdődik a Rush Hour NxM!");
+    System.out.print(boardRenderer.render(boardService.getBoard()));
+    System.out.println(
+        "Parancsok: <jármű> <left|right|up|down> <lépés> (pl. A right 2), print, exit");
+
+    // A játékhurok addig fut, amíg a játékos ki nem lép vagy valaki nem nyer
+    while (!state.isExitRequested() && state.getPhase() == GamePhase.PLAYING) {
+      System.out.print("> ");
+      if (!scanner.hasNextLine()) {
+        break;
+      }
+      processInput(scanner.nextLine().trim());
+    }
+
+    System.out.println("Viszlát, köszönjük a játékot!");
+  }
+
+  private void processInput(String input) {
+    if (input.isEmpty()) {
+      return;
+    }
+
+    state.setLastMoveSuccessful(false);
+    MatchedResult matched = commandRegistry.findMatchingCommand(input, state.getPhase());
+    if (matched == null) {
+      System.out.println("Hiba: Ismeretlen parancs! (Példa: A right 2, print, exit)");
+      return;
+    }
+
+    matched.command().apply(state, matched.matcher());
+
+    // Sikeres lépés után újrarajzoljuk a táblát és ellenőrizzük a győzelmet
+    if (state.isLastMoveSuccessful()) {
+      System.out.print(boardRenderer.render(boardService.getBoard()));
+      checkWinCondition();
+    }
+  }
+
+  private void checkWinCondition() {
+    if (boardService.isGameWon("A")) {
+      System.out.println("Gratulálunk, " + state.getPlayerName() + " nyert!");
+      state.setPhase(GamePhase.GAME_ENDED);
+    } else if (boardService.isGameWon("B")) {
+      System.out.println("A gép (B) nyert!");
+      state.setPhase(GamePhase.GAME_ENDED);
+    }
+  }
+}
