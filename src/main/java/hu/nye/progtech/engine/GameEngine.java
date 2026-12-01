@@ -2,8 +2,10 @@ package hu.nye.progtech.engine;
 
 import hu.nye.progtech.command.CommandRegistry;
 import hu.nye.progtech.command.CommandRegistry.MatchedResult;
+import hu.nye.progtech.command.HighScoreCommand;
 import hu.nye.progtech.model.GamePhase;
 import hu.nye.progtech.model.GameState;
+import hu.nye.progtech.persistence.HighScoreRepository;
 import hu.nye.progtech.service.BoardService;
 import hu.nye.progtech.ui.BoardRenderer;
 import java.util.Scanner;
@@ -17,6 +19,7 @@ public class GameEngine {
   private final BoardService boardService;
   private final BoardRenderer boardRenderer;
   private final CommandRegistry commandRegistry;
+  private final HighScoreRepository highScoreRepository;
   private final Scanner scanner;
 
   public GameEngine(
@@ -25,10 +28,21 @@ public class GameEngine {
       BoardRenderer boardRenderer,
       CommandRegistry commandRegistry,
       Scanner scanner) {
+    this(state, boardService, boardRenderer, commandRegistry, null, scanner);
+  }
+
+  public GameEngine(
+      GameState state,
+      BoardService boardService,
+      BoardRenderer boardRenderer,
+      CommandRegistry commandRegistry,
+      HighScoreRepository highScoreRepository,
+      Scanner scanner) {
     this.state = state;
     this.boardService = boardService;
     this.boardRenderer = boardRenderer;
     this.commandRegistry = commandRegistry;
+    this.highScoreRepository = highScoreRepository;
     this.scanner = scanner;
   }
 
@@ -45,7 +59,8 @@ public class GameEngine {
     System.out.println("\nÜdvözlünk, " + state.getPlayerName() + "! Kezdődik a Rush Hour NxM!");
     System.out.print(boardRenderer.render(boardService.getBoard()));
     System.out.println(
-        "Parancsok: <jármű> <left|right|up|down> <lépés> (pl. A right 2), print, exit");
+        "Parancsok: <jármű> <left|right|up|down> <lépés> (pl. A right 2), "
+            + "highscore, print, exit");
 
     // A játékhurok addig fut, amíg a játékos ki nem lép vagy valaki nem nyer
     while (!state.isExitRequested() && state.getPhase() == GamePhase.PLAYING) {
@@ -67,7 +82,8 @@ public class GameEngine {
     state.setLastMoveSuccessful(false);
     MatchedResult matched = commandRegistry.findMatchingCommand(input, state.getPhase());
     if (matched == null) {
-      System.out.println("Hiba: Ismeretlen parancs! (Példa: A right 2, print, exit)");
+      System.out.println(
+          "Hiba: Ismeretlen parancs! (Példa: A right 2, highscore, print, exit)");
       return;
     }
 
@@ -83,6 +99,10 @@ public class GameEngine {
   private void checkWinCondition() {
     if (boardService.isGameWon("A")) {
       System.out.println("Gratulálunk, " + state.getPlayerName() + " nyert!");
+      if (highScoreRepository != null) {
+        highScoreRepository.recordWin(state.getPlayerName());
+        HighScoreCommand.printScores(highScoreRepository.findAllSorted());
+      }
       state.setPhase(GamePhase.GAME_ENDED);
     } else if (boardService.isGameWon("B")) {
       System.out.println("A gép (B) nyert!");

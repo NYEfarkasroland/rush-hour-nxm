@@ -2,6 +2,10 @@ package hu.nye.progtech.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.Mockito.mock;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.verifyNoInteractions;
+import static org.mockito.Mockito.when;
 
 import hu.nye.progtech.command.CommandRegistry;
 import hu.nye.progtech.command.ExitCommand;
@@ -13,6 +17,8 @@ import hu.nye.progtech.model.GameState;
 import hu.nye.progtech.model.Orientation;
 import hu.nye.progtech.model.Position;
 import hu.nye.progtech.model.Vehicle;
+import hu.nye.progtech.persistence.HighScoreRepository;
+import hu.nye.progtech.persistence.PlayerScore;
 import hu.nye.progtech.service.BoardService;
 import hu.nye.progtech.ui.BoardRenderer;
 import java.util.List;
@@ -89,5 +95,33 @@ class GameEngineTest {
 
     createEngineWithInput("Roland\n").start();
     assertEquals("Roland", state.getPlayerName());
+  }
+
+  @Test
+  @DisplayName("Humán győzelem esetén elmenti a győzelmet a HighScoreRepository-ba")
+  void givenHumanWinWithRepository_whenStartCalled_thenRecordsWinAndFetchesScores() {
+    HighScoreRepository repository = mock(HighScoreRepository.class);
+    when(repository.findAllSorted()).thenReturn(List.of(new PlayerScore("Roland", 1)));
+    GameEngine engine = new GameEngine(
+        state, boardService, boardRenderer, commandRegistry, repository,
+        new Scanner("Roland\nA right 2\n"));
+
+    engine.start();
+
+    verify(repository).recordWin("Roland");
+    verify(repository).findAllSorted();
+  }
+
+  @Test
+  @DisplayName("Gépi győzelem esetén nem menti a gépet a HighScoreRepository-ba")
+  void givenMachineWinWithRepository_whenStartCalled_thenDoesNotRecordWin() {
+    HighScoreRepository repository = mock(HighScoreRepository.class);
+    GameEngine engine = new GameEngine(
+        state, boardService, boardRenderer, commandRegistry, repository,
+        new Scanner("Roland\nB left 2\n"));
+
+    engine.start();
+
+    verifyNoInteractions(repository);
   }
 }

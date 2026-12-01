@@ -44,3 +44,7 @@ build/
 
 .idea/
 .agents/
+
+### H2 Database ###
+*.mv.db
+*.trace.db
