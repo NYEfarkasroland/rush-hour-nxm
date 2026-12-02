@@ -30,34 +30,45 @@ public class MapFileService {
   // Pálya beolvasása bármilyen szöveges forrásból (fájl vagy tesztszöveg)
   public Board readBoard(BufferedReader reader) throws IOException {
     String firstLine = reader.readLine();
-    if (firstLine == null) {
+    if (firstLine == null || firstLine.isBlank()) {
       throw new IOException("Üres a pályaleíró bemenet!");
     }
 
-    // 1. Az első sor a tábla méretét tartalmazza: sorok és oszlopok száma
     String[] sizeParts = firstLine.trim().split("\\s+");
-    int rows = Integer.parseInt(sizeParts[0]);
-    int cols = Integer.parseInt(sizeParts[1]);
-    Board board = new Board(rows, cols);
+    if (sizeParts.length != 2) {
+      throw new IOException("Hibás táblaméret: " + firstLine);
+    }
+    Board board = new Board(Integer.parseInt(sizeParts[0]), Integer.parseInt(sizeParts[1]));
 
-    // 2. A járművek sorainak beolvasása sorról sorra
     String line;
     while ((line = reader.readLine()) != null) {
       String trimmed = line.trim();
       if (trimmed.isEmpty()) {
         continue;
       }
-      String[] parts = trimmed.split("\\s+");
-      String id = parts[0];
-      int length = Integer.parseInt(parts[1]);
-      Orientation orientation = Orientation.valueOf(parts[2]);
-      int row = Integer.parseInt(parts[3]);
-      int col = Integer.parseInt(parts[4]);
-
-      board.addVehicle(new Vehicle(id, length, orientation, new Position(row, col)));
+      Vehicle vehicle = parseVehicleLine(trimmed);
+      if (!board.addVehicle(vehicle)) {
+        throw new IOException("Érvénytelen vagy ütköző járműpozíció: " + trimmed);
+      }
     }
 
     return board;
+  }
+
+  private Vehicle parseVehicleLine(String line) throws IOException {
+    String[] parts = line.split("\\s+");
+    if (parts.length != 5) {
+      throw new IOException("Hibás pályasor: " + line);
+    }
+    try {
+      return new Vehicle(
+          parts[0],
+          Integer.parseInt(parts[1]),
+          Orientation.valueOf(parts[2]),
+          new Position(Integer.parseInt(parts[3]), Integer.parseInt(parts[4])));
+    } catch (IllegalArgumentException e) {
+      throw new IOException("Hibás járműadat a pályasorban: " + line, e);
+    }
   }
 
   public Board loadMapFromResource(String resourceName) {

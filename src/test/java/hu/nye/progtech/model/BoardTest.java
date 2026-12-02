@@ -2,6 +2,7 @@ package hu.nye.progtech.model;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import org.junit.jupiter.api.BeforeEach;
@@ -114,13 +115,22 @@ class BoardTest {
         board.addVehicle(verticalVehicle);
 
         assertTrue(board.moveVehicle("A", 2));
-        assertEquals(new Position(2, 3), horizontalVehicle.getFrontPosition());
+        assertEquals(new Position(2, 3), board.findVehicle("A").getFrontPosition());
+        assertEquals(new Position(2, 1), horizontalVehicle.getFrontPosition());
 
         assertTrue(board.moveVehicle("A", -1));
-        assertEquals(new Position(2, 2), horizontalVehicle.getFrontPosition());
+        assertEquals(new Position(2, 2), board.findVehicle("A").getFrontPosition());
 
         assertTrue(board.moveVehicle("V", 2));
-        assertEquals(new Position(2, 0), verticalVehicle.getFrontPosition());
+        assertEquals(new Position(2, 0), board.findVehicle("V").getFrontPosition());
+    }
+
+    @Test
+    void testGetVehiclesReturnsUnmodifiableList() {
+        board.addVehicle(new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(2, 1)));
+        Vehicle extra = new Vehicle("B", 2, Orientation.HORIZONTAL, new Position(0, 0));
+
+        assertThrows(UnsupportedOperationException.class, () -> board.getVehicles().add(extra));
     }
 
     @Test

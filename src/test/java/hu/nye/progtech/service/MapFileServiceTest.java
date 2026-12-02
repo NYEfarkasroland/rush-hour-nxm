@@ -66,6 +66,20 @@ class MapFileServiceTest {
   }
 
   @Test
+  @DisplayName("Hibás formátumú vagy lelógó járműsor esetén IOException kivételt dob")
+  void testReadBoardInvalidLinesThrowException() {
+    BufferedReader badHeader = new BufferedReader(new StringReader("6\n"));
+    BufferedReader badFormat = new BufferedReader(new StringReader("6 6\nA 2 HORIZONTAL\n"));
+    BufferedReader badOrientation = new BufferedReader(new StringReader("6 6\nA 2 DIAGONAL 1 1\n"));
+    BufferedReader outOfBounds = new BufferedReader(new StringReader("6 6\nA 3 HORIZONTAL 0 5\n"));
+
+    assertThrows(IOException.class, () -> service.readBoard(badHeader));
+    assertThrows(IOException.class, () -> service.readBoard(badFormat));
+    assertThrows(IOException.class, () -> service.readBoard(badOrientation));
+    assertThrows(IOException.class, () -> service.readBoard(outOfBounds));
+  }
+
+  @Test
   @DisplayName("Létező resource fájl (map.txt) sikeres betöltése")
   void testLoadMapFromResourceExisting() {
     Board board = service.loadMapFromResource("map.txt");

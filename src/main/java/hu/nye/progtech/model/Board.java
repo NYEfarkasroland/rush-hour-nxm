@@ -73,8 +73,7 @@ public class Board {
       } else {
         newFront = new Position(currentFront.row() + stepsDirection, currentFront.col());
       }
-      Vehicle stepVehicle = new Vehicle(
-          vehicle.getId(), vehicle.getLength(), vehicle.getOrientation(), newFront);
+      Vehicle stepVehicle = vehicle.moveTo(newFront);
 
       for (Position pos : stepVehicle.getOccupiedPositions()) {
         if (!isInsideBoard(pos) || isOccupiedByAnotherVehicle(pos, vehicleId)) {
@@ -84,10 +83,10 @@ public class Board {
       currentFront = newFront;
     }
 
-    vehicle.setFrontPosition(currentFront);
+    int index = vehicles.indexOf(vehicle);
+    vehicles.set(index, vehicle.moveTo(currentFront));
     return true;
   }
-
 
   private boolean isOccupiedByAnotherVehicle(Position pos, String vehicleId) {
     for (Vehicle v : vehicles) {
@@ -137,6 +136,6 @@ public class Board {
   }
 
   public List<Vehicle> getVehicles() {
-    return vehicles;
+    return List.copyOf(vehicles);
   }
 }

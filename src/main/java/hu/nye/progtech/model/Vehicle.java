@@ -2,16 +2,17 @@ package hu.nye.progtech.model;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
 /**
- * Egy járművet (autót vagy kamiont) leíró modell osztály.
+ * Egy járművet (autót vagy kamiont) leíró immutábilis modell osztály.
  */
-public class Vehicle {
+public final class Vehicle {
 
   private final String id;
   private final int length;
   private final Orientation orientation;
-  private Position frontPosition;
+  private final Position frontPosition;
 
   public Vehicle(String id, int length, Orientation orientation, Position frontPosition) {
     this.id = id;
@@ -30,7 +31,11 @@ public class Vehicle {
         positions.add(new Position(frontPosition.row() + i, frontPosition.col()));
       }
     }
-    return positions;
+    return List.copyOf(positions);
+  }
+
+  public Vehicle moveTo(Position newFrontPosition) {
+    return new Vehicle(id, length, orientation, newFrontPosition);
   }
 
   public String getId() {
@@ -49,7 +54,28 @@ public class Vehicle {
     return frontPosition;
   }
 
-  public void setFrontPosition(Position frontPosition) {
-    this.frontPosition = frontPosition;
+  @Override
+  public boolean equals(Object o) {
+    if (this == o) {
+      return true;
+    }
+    if (!(o instanceof Vehicle other)) {
+      return false;
+    }
+    return length == other.length
+        && Objects.equals(id, other.id)
+        && orientation == other.orientation
+        && Objects.equals(frontPosition, other.frontPosition);
+  }
+
+  @Override
+  public int hashCode() {
+    return Objects.hash(id, length, orientation, frontPosition);
+  }
+
+  @Override
+  public String toString() {
+    return "Vehicle{id='" + id + "', length=" + length
+        + ", orientation=" + orientation + ", frontPosition=" + frontPosition + "}";
   }
 }
