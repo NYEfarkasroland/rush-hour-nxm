@@ -90,8 +90,8 @@ public class MapFileService {
     writer.write(board.getRows() + " " + board.getCols() + "\n");
     // Minden jármű adatait külön sorba mentjük
     for (Vehicle v : board.getVehicles()) {
-      Position front = v.getFrontPosition();
-      writer.write(v.getId() + " " + v.getLength() + " " + v.getOrientation()
+      Position front = v.frontPosition();
+      writer.write(v.id() + " " + v.length() + " " + v.orientation()
           + " " + front.row() + " " + front.col() + "\n");
     }
     writer.flush();

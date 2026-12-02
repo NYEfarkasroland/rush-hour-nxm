@@ -40,7 +40,7 @@ class BoardServiceTest {
     boolean moved = boardService.moveVehicle("A", 2);
 
     assertTrue(moved);
-    assertEquals(new Position(2, 3), board.findVehicle("A").getFrontPosition());
+    assertEquals(new Position(2, 3), board.findVehicle("A").frontPosition());
   }
 
   @Test

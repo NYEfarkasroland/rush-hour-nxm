@@ -115,14 +115,14 @@ class BoardTest {
         board.addVehicle(verticalVehicle);
 
         assertTrue(board.moveVehicle("A", 2));
-        assertEquals(new Position(2, 3), board.findVehicle("A").getFrontPosition());
-        assertEquals(new Position(2, 1), horizontalVehicle.getFrontPosition());
+        assertEquals(new Position(2, 3), board.findVehicle("A").frontPosition());
+        assertEquals(new Position(2, 1), horizontalVehicle.frontPosition());
 
         assertTrue(board.moveVehicle("A", -1));
-        assertEquals(new Position(2, 2), board.findVehicle("A").getFrontPosition());
+        assertEquals(new Position(2, 2), board.findVehicle("A").frontPosition());
 
         assertTrue(board.moveVehicle("V", 2));
-        assertEquals(new Position(2, 0), board.findVehicle("V").getFrontPosition());
+        assertEquals(new Position(2, 0), board.findVehicle("V").frontPosition());
     }
 
     @Test
@@ -140,7 +140,7 @@ class BoardTest {
 
         assertFalse(board.moveVehicle("A", 0));
         assertFalse(board.moveVehicle("UNKNOWN", 1));
-        assertEquals(new Position(2, 1), vehicle.getFrontPosition());
+        assertEquals(new Position(2, 1), vehicle.frontPosition());
     }
 
     @Test
@@ -150,7 +150,7 @@ class BoardTest {
 
         assertFalse(board.moveVehicle("A", 1));
         assertFalse(board.moveVehicle("A", -5));
-        assertEquals(new Position(2, 4), vehicle.getFrontPosition());
+        assertEquals(new Position(2, 4), vehicle.frontPosition());
     }
 
     @Test
@@ -164,6 +164,6 @@ class BoardTest {
         assertFalse(board.moveVehicle("A", 1));
         // Átugrás kísérlete: nem ugorhatja át az akadályt
         assertFalse(board.moveVehicle("A", 3));
-        assertEquals(new Position(2, 0), carA.getFrontPosition());
+        assertEquals(new Position(2, 0), carA.frontPosition());
     }
 }

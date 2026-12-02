@@ -38,11 +38,11 @@ class VehicleTest {
 
     Vehicle moved = original.moveTo(new Position(3, 2));
 
-    assertEquals("C", original.getId());
-    assertEquals(2, original.getLength());
-    assertEquals(Orientation.HORIZONTAL, original.getOrientation());
-    assertEquals(new Position(2, 2), original.getFrontPosition());
-    assertEquals(new Position(3, 2), moved.getFrontPosition());
+    assertEquals("C", original.id());
+    assertEquals(2, original.length());
+    assertEquals(Orientation.HORIZONTAL, original.orientation());
+    assertEquals(new Position(2, 2), original.frontPosition());
+    assertEquals(new Position(3, 2), moved.frontPosition());
   }
 
   @Test
@@ -56,6 +56,6 @@ class VehicleTest {
     assertEquals(v1.hashCode(), v2.hashCode());
     assertNotEquals(v1, different);
     assertNotEquals(v1, "not a vehicle");
-    assertTrue(v1.toString().contains("id='A'"));
+    assertTrue(v1.toString().contains("id=A"));
   }
 }

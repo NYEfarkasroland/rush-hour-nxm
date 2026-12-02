@@ -47,7 +47,7 @@ public class Board {
 
   public Vehicle findVehicle(String vehicleId) {
     return vehicles.stream()
-        .filter(v -> v.getId().equals(vehicleId))
+        .filter(v -> v.id().equals(vehicleId))
         .findFirst()
         .orElse(null);
   }
@@ -64,11 +64,11 @@ public class Board {
 
     int stepsDirection = steps > 0 ? 1 : -1;
     int totalSteps = Math.abs(steps);
-    Position currentFront = vehicle.getFrontPosition();
+    Position currentFront = vehicle.frontPosition();
 
     for (int i = 0; i < totalSteps; i++) {
       Position newFront;
-      if (vehicle.getOrientation() == Orientation.HORIZONTAL) {
+      if (vehicle.orientation() == Orientation.HORIZONTAL) {
         newFront = new Position(currentFront.row(), currentFront.col() + stepsDirection);
       } else {
         newFront = new Position(currentFront.row() + stepsDirection, currentFront.col());
@@ -90,7 +90,7 @@ public class Board {
 
   private boolean isOccupiedByAnotherVehicle(Position pos, String vehicleId) {
     for (Vehicle v : vehicles) {
-      if (v.getId().equals(vehicleId)) {
+      if (v.id().equals(vehicleId)) {
         continue;
       }
       if (v.getOccupiedPositions().contains(pos)) {

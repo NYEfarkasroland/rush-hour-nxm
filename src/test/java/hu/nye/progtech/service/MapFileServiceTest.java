@@ -54,8 +54,8 @@ class MapFileServiceTest {
 
     Vehicle carA = board.findVehicle("A");
     assertNotNull(carA);
-    assertEquals(Orientation.HORIZONTAL, carA.getOrientation());
-    assertEquals(new Position(1, 0), carA.getFrontPosition());
+    assertEquals(Orientation.HORIZONTAL, carA.orientation());
+    assertEquals(new Position(1, 0), carA.frontPosition());
   }
 
   @Test
@@ -118,7 +118,7 @@ class MapFileServiceTest {
     assertEquals(original.getRows(), reloaded.getRows());
     assertEquals(original.getCols(), reloaded.getCols());
     assertEquals(original.getVehicles().size(), reloaded.getVehicles().size());
-    assertEquals(original.findVehicle("A").getFrontPosition(),
-        reloaded.findVehicle("A").getFrontPosition());
+    assertEquals(original.findVehicle("A").frontPosition(),
+        reloaded.findVehicle("A").frontPosition());
   }
 }

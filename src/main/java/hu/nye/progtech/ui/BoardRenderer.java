@@ -23,7 +23,7 @@ public class BoardRenderer {
 
   private void placeVehicleOnGrid(Board board, char[][] grid) {
     for (Vehicle vehicle : board.getVehicles()) {
-      char symbol = vehicle.getId().charAt(0);
+      char symbol = vehicle.id().charAt(0);
       for (Position pos : vehicle.getOccupiedPositions()) {
         grid[pos.row()][pos.col()] = symbol;
       }

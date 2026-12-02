@@ -37,7 +37,7 @@ public class MoveCommand extends Command {
     }
 
     // Ellenőrizzük, hogy a kért irány megfelel-e a jármű tájolásának
-    if (!isValidDirection(vehicle.getOrientation(), direction)) {
+    if (!isValidDirection(vehicle.orientation(), direction)) {
       System.out.println("Hiba: Ez a jármű nem mozoghat '" + direction + "' irányba!");
       return;
     }
