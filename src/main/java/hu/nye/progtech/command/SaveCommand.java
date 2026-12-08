@@ -10,11 +10,15 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.regex.Matcher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * Az aktuális játéktáblát szöveges fájlba mentő parancs.
  */
 public class SaveCommand extends Command {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(SaveCommand.class);
 
   private final MapFileService mapFileService;
 
@@ -30,6 +34,7 @@ public class SaveCommand extends Command {
       mapFileService.saveBoard(state.getBoard(), writer);
       System.out.println("Pálya elmentve: " + fileName);
     } catch (IOException e) {
+      LOGGER.error("Hiba a pálya mentésekor ({}): {}", fileName, e.getMessage(), e);
       System.out.println("Hiba a pálya mentésekor: " + e.getMessage());
     }
   }

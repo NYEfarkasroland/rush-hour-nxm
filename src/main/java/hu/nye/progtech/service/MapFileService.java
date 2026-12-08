@@ -10,11 +10,15 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A játéktábla fájlból való beolvasásáért és mentéséért felelős szolgáltatás.
  */
 public class MapFileService {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(MapFileService.class);
 
   // Alapértelmezett beégetett pálya, ha nincs meg a fájl
   public Board createDefaultBoard() {
@@ -74,6 +78,8 @@ public class MapFileService {
   public Board loadMapFromResource(String resourceName) {
     try (InputStream is = getClass().getClassLoader().getResourceAsStream(resourceName)) {
       if (is == null) {
+        LOGGER.warn("A pályafájl nem található ({}), alapértelmezett pálya betöltése.",
+            resourceName);
         return createDefaultBoard();
       }
       try (BufferedReader reader = new BufferedReader(
@@ -81,6 +87,8 @@ public class MapFileService {
         return readBoard(reader);
       }
     } catch (Exception e) {
+      LOGGER.warn("Hiba a pályafájl ({}) beolvasásakor, alapértelmezett pálya betöltése: {}",
+          resourceName, e.getMessage());
       return createDefaultBoard();
     }
   }

@@ -9,11 +9,15 @@ import hu.nye.progtech.persistence.HighScoreRepository;
 import hu.nye.progtech.service.BoardService;
 import hu.nye.progtech.ui.BoardRenderer;
 import java.util.Scanner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A játék fő parancssori ciklusát vezérlő osztály.
  */
 public class GameEngine {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(GameEngine.class);
 
   private final GameState state;
   private final BoardService boardService;
@@ -56,6 +60,7 @@ public class GameEngine {
       state.setPlayerName(name);
     }
 
+    LOGGER.info("Játék elindult. Játékos: {}", state.getPlayerName());
     System.out.println("\nÜdvözlünk, " + state.getPlayerName() + "! Kezdődik a Rush Hour NxM!");
     System.out.print(boardRenderer.render(boardService.getBoard()));
     System.out.println(
@@ -79,9 +84,11 @@ public class GameEngine {
       return;
     }
 
+    LOGGER.info("Felhasználói parancs: {}", input);
     state.setLastMoveSuccessful(false);
     MatchedResult matched = commandRegistry.findMatchingCommand(input, state.getPhase());
     if (matched == null) {
+      LOGGER.warn("Ismeretlen parancs: {}", input);
       System.out.println(
           "Hiba: Ismeretlen parancs! (Példa: A right 2, save map.txt, highscore, print, exit)");
       return;
