@@ -5,6 +5,7 @@ import hu.nye.progtech.command.ExitCommand;
 import hu.nye.progtech.command.HighScoreCommand;
 import hu.nye.progtech.command.MoveCommand;
 import hu.nye.progtech.command.PrintCommand;
+import hu.nye.progtech.command.SaveCommand;
 import hu.nye.progtech.engine.GameEngine;
 import hu.nye.progtech.model.Board;
 import hu.nye.progtech.model.GameState;
@@ -35,6 +36,7 @@ public class Main {
     CommandRegistry commandRegistry = new CommandRegistry(List.of(
         new MoveCommand(boardService),
         new PrintCommand(boardRenderer),
+        new SaveCommand(mapFileService),
         new HighScoreCommand(highScoreRepository),
         new ExitCommand()));
 
