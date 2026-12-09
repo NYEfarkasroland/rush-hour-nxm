@@ -29,13 +29,23 @@ public class SaveCommand extends Command {
 
   @Override
   public void apply(GameState state, Matcher matcher) {
-    String fileName = matcher.group(1);
-    try (Writer writer = Files.newBufferedWriter(Path.of(fileName), StandardCharsets.UTF_8)) {
-      mapFileService.saveBoard(state.getBoard(), writer);
-      System.out.println("Pálya elmentve: " + fileName);
+    Path targetPath = resolveSavePath(matcher.group(1));
+    try {
+      if (targetPath.getParent() != null) {
+        Files.createDirectories(targetPath.getParent());
+      }
+      try (Writer writer = Files.newBufferedWriter(targetPath, StandardCharsets.UTF_8)) {
+        mapFileService.saveBoard(state.getBoard(), writer);
+        System.out.println("Pálya elmentve: " + targetPath);
+      }
     } catch (IOException e) {
-      LOGGER.error("Hiba a pálya mentésekor ({}): {}", fileName, e.getMessage(), e);
+      LOGGER.error("Hiba a pálya mentésekor ({}): {}", targetPath, e.getMessage(), e);
       System.out.println("Hiba a pálya mentésekor: " + e.getMessage());
     }
+  }
+
+  private Path resolveSavePath(String fileName) {
+    Path path = Path.of(fileName);
+    return path.getParent() == null ? Path.of("saves").resolve(path) : path;
   }
 }
