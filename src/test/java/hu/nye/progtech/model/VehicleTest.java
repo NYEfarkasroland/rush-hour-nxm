@@ -6,6 +6,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
+import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 
 class VehicleTest {
@@ -18,7 +19,8 @@ class VehicleTest {
     assertEquals(2, positions.size());
     assertEquals(new Position(1, 2), positions.get(0));
     assertEquals(new Position(1, 3), positions.get(1));
-    assertThrows(UnsupportedOperationException.class, () -> positions.add(new Position(0, 0)));
+    Position extraPos = new Position(0, 0);
+    assertThrows(UnsupportedOperationException.class, () -> positions.add(extraPos));
   }
 
   @Test
@@ -55,7 +57,23 @@ class VehicleTest {
     assertEquals(v1, v2);
     assertEquals(v1.hashCode(), v2.hashCode());
     assertNotEquals(v1, different);
-    assertNotEquals(v1, "not a vehicle");
+    assertNotEquals("not a vehicle", v1);
     assertTrue(v1.toString().contains("id=A"));
+  }
+
+  @Test
+  @DisplayName("Érvénytelen járműadatokra IllegalArgumentException-t dob")
+  void testInvalidVehicleArgumentsThrow() {
+    Position pos = new Position(0, 0);
+    assertThrows(IllegalArgumentException.class,
+        () -> new Vehicle(null, 2, Orientation.HORIZONTAL, pos));
+    assertThrows(IllegalArgumentException.class,
+        () -> new Vehicle(" ", 2, Orientation.HORIZONTAL, pos));
+    assertThrows(IllegalArgumentException.class,
+        () -> new Vehicle("A", 0, Orientation.HORIZONTAL, pos));
+    assertThrows(IllegalArgumentException.class,
+        () -> new Vehicle("A", 2, null, pos));
+    assertThrows(IllegalArgumentException.class,
+        () -> new Vehicle("A", 2, Orientation.HORIZONTAL, null));
   }
 }

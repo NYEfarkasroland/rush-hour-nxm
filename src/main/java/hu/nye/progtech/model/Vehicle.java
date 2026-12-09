@@ -8,7 +8,18 @@ import java.util.List;
  */
 public record Vehicle(String id, int length, Orientation orientation, Position frontPosition) {
 
-  // Kiszámolja a jármű által lefedett összes koordinátát
+  public Vehicle {
+    if (id == null || id.isBlank()) {
+      throw new IllegalArgumentException("A jármű azonosítója nem lehet üres!");
+    }
+    if (length <= 0) {
+      throw new IllegalArgumentException("A jármű hossza pozitív kell legyen!");
+    }
+    if (orientation == null || frontPosition == null) {
+      throw new IllegalArgumentException("Az orientáció és pozíció nem lehet null!");
+    }
+  }
+
   public List<Position> getOccupiedPositions() {
     List<Position> positions = new ArrayList<>();
     for (int i = 0; i < length; i++) {

@@ -46,7 +46,7 @@ class BoardServiceTest {
   @Test
   @DisplayName("Érvénytelen járműmozgatás esetén false-t ad vissza")
   void testMoveVehicleFailure() {
-    boolean moved = boardService.moveVehicle("A", 100);
+    boolean moved = boardService.moveVehicle("A", -100);
 
     assertFalse(moved);
   }
@@ -56,8 +56,8 @@ class BoardServiceTest {
   void testIsGameWonDelegation() {
     assertFalse(boardService.isGameWon("A"));
 
-    // Elmozdítjuk 'A'-t a jobb szélre (11-es oszlop a cél)
-    board.moveVehicle("A", 9); // front col: 1 + 9 = 10, hátulja 11 -> kijárat elérve
+    // Elmozdítjuk 'A'-t a jobb oldali kijáraton túlra
+    board.moveVehicle("A", 10);
     assertTrue(boardService.isGameWon("A"));
   }
 }

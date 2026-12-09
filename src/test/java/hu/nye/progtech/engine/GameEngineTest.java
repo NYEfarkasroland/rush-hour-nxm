@@ -69,7 +69,7 @@ class GameEngineTest {
   @Test
   @DisplayName("Humán győztes lépés után a játék GAME_ENDED fázisba vált")
   void givenWinningHumanMove_whenStartCalled_thenGameEndsWithHumanWin() {
-    GameEngine engine = createEngineWithInput("Roland\nA right 2\n");
+    GameEngine engine = createEngineWithInput("Roland\nA right 3\n");
 
     engine.start();
 
@@ -79,7 +79,7 @@ class GameEngineTest {
   @Test
   @DisplayName("Gépi céljármű kijáratba mozgatása után a játék GAME_ENDED fázisba vált")
   void givenWinningMachineMove_whenStartCalled_thenGameEndsWithMachineWin() {
-    GameEngine engine = createEngineWithInput("\nB left 2\n");
+    GameEngine engine = createEngineWithInput("\nB left 3\n");
 
     engine.start();
 
@@ -104,7 +104,7 @@ class GameEngineTest {
     when(repository.findAllSorted()).thenReturn(List.of(new PlayerScore("Roland", 1)));
     GameEngine engine = new GameEngine(
         state, boardService, boardRenderer, commandRegistry, repository,
-        new Scanner("Roland\nA right 2\n"));
+        new Scanner("Roland\nA right 3\n"));
 
     engine.start();
 
@@ -118,7 +118,7 @@ class GameEngineTest {
     HighScoreRepository repository = mock(HighScoreRepository.class);
     GameEngine engine = new GameEngine(
         state, boardService, boardRenderer, commandRegistry, repository,
-        new Scanner("Roland\nB left 2\n"));
+        new Scanner("Roland\nB left 3\n"));
 
     engine.start();
 
