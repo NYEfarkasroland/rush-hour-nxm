@@ -5,9 +5,14 @@ import hu.nye.progtech.command.CommandRegistry.MatchedResult;
 import hu.nye.progtech.command.HighScoreCommand;
 import hu.nye.progtech.model.GamePhase;
 import hu.nye.progtech.model.GameState;
+import hu.nye.progtech.model.Orientation;
+import hu.nye.progtech.model.Vehicle;
 import hu.nye.progtech.persistence.HighScoreRepository;
 import hu.nye.progtech.service.BoardService;
+import hu.nye.progtech.service.Move;
+import hu.nye.progtech.service.Player;
 import hu.nye.progtech.ui.BoardRenderer;
+import java.util.Optional;
 import java.util.Scanner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -24,6 +29,7 @@ public class GameEngine {
   private final BoardRenderer boardRenderer;
   private final CommandRegistry commandRegistry;
   private final HighScoreRepository highScoreRepository;
+  private final Player aiPlayer;
   private final Scanner scanner;
 
   public GameEngine(
@@ -32,7 +38,7 @@ public class GameEngine {
       BoardRenderer boardRenderer,
       CommandRegistry commandRegistry,
       Scanner scanner) {
-    this(state, boardService, boardRenderer, commandRegistry, null, scanner);
+    this(state, boardService, boardRenderer, commandRegistry, null, null, scanner);
   }
 
   public GameEngine(
@@ -42,11 +48,23 @@ public class GameEngine {
       CommandRegistry commandRegistry,
       HighScoreRepository highScoreRepository,
       Scanner scanner) {
+    this(state, boardService, boardRenderer, commandRegistry, highScoreRepository, null, scanner);
+  }
+
+  public GameEngine(
+      GameState state,
+      BoardService boardService,
+      BoardRenderer boardRenderer,
+      CommandRegistry commandRegistry,
+      HighScoreRepository highScoreRepository,
+      Player aiPlayer,
+      Scanner scanner) {
     this.state = state;
     this.boardService = boardService;
     this.boardRenderer = boardRenderer;
     this.commandRegistry = commandRegistry;
     this.highScoreRepository = highScoreRepository;
+    this.aiPlayer = aiPlayer;
     this.scanner = scanner;
   }
 
@@ -100,7 +118,39 @@ public class GameEngine {
     if (state.isLastMoveSuccessful()) {
       System.out.print(boardRenderer.render(boardService.getBoard()));
       checkWinCondition();
+      if (state.getPhase() == GamePhase.PLAYING && aiPlayer != null) {
+        executeAiTurn();
+      }
     }
+  }
+
+  private void executeAiTurn() {
+    Optional<Move> aiMove = aiPlayer.chooseMove(boardService);
+    if (aiMove.isEmpty()) {
+      LOGGER.info("Nincs több érvényes lépés a táblán, döntetlen.");
+      System.out.println("Nincs több érvényes lépés a táblán! A játék döntetlennel véget ért.");
+      state.setPhase(GamePhase.GAME_ENDED);
+      return;
+    }
+
+    Move move = aiMove.get();
+    // A jármű tájolását még a lépés előtt kiolvassuk, mert győztes kilépéskor törlődik a tábláról
+    Vehicle vehicle = boardService.getBoard().findVehicle(move.vehicleId());
+    String direction = formatDirection(vehicle.orientation(), move.steps());
+    int distance = Math.abs(move.steps());
+
+    boardService.moveVehicle(move.vehicleId(), move.steps());
+    LOGGER.info("Gépi lépés: {} {} {}", move.vehicleId(), direction, distance);
+    System.out.println("Gép lépése: " + move.vehicleId() + " " + direction + " " + distance);
+    System.out.print(boardRenderer.render(boardService.getBoard()));
+    checkWinCondition();
+  }
+
+  private String formatDirection(Orientation orientation, int steps) {
+    if (orientation == Orientation.HORIZONTAL) {
+      return steps < 0 ? "left" : "right";
+    }
+    return steps < 0 ? "up" : "down";
   }
 
   private void checkWinCondition() {

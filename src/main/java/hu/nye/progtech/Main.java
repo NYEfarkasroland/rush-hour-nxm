@@ -14,9 +14,12 @@ import hu.nye.progtech.persistence.HighScoreRepository;
 import hu.nye.progtech.persistence.JdbcHighScoreRepository;
 import hu.nye.progtech.service.BoardService;
 import hu.nye.progtech.service.MapFileService;
+import hu.nye.progtech.service.Player;
+import hu.nye.progtech.service.RandomAiPlayer;
 import hu.nye.progtech.ui.BoardRenderer;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
+import java.util.Random;
 import java.util.Scanner;
 
 /**
@@ -41,9 +44,16 @@ public class Main {
         new ExitCommand()));
 
     Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
+    Player aiPlayer = new RandomAiPlayer(new Random());
 
     GameEngine gameEngine = new GameEngine(
-        gameState, boardService, boardRenderer, commandRegistry, highScoreRepository, scanner);
+        gameState,
+        boardService,
+        boardRenderer,
+        commandRegistry,
+        highScoreRepository,
+        aiPlayer,
+        scanner);
     gameEngine.start();
   }
 }

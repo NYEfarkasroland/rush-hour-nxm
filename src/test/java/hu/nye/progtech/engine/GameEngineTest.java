@@ -20,8 +20,13 @@ import hu.nye.progtech.model.Vehicle;
 import hu.nye.progtech.persistence.HighScoreRepository;
 import hu.nye.progtech.persistence.PlayerScore;
 import hu.nye.progtech.service.BoardService;
+import hu.nye.progtech.service.Move;
+import hu.nye.progtech.service.Player;
+import hu.nye.progtech.service.RandomAiPlayer;
 import hu.nye.progtech.ui.BoardRenderer;
 import java.util.List;
+import java.util.Optional;
+import java.util.Random;
 import java.util.Scanner;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -122,6 +127,61 @@ class GameEngineTest {
 
     engine.start();
 
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  @DisplayName("Sikeres humán lépés után a gépi játékos is lép, majd győzelemnél lezár")
+  void givenValidHumanMoveWithAi_whenStartCalled_thenAiMovesAndCanWin() {
+    HighScoreRepository repository = mock(HighScoreRepository.class);
+    Player aiPlayer = bs -> Optional.of(new Move("B", -3));
+    GameEngine engine = new GameEngine(
+        state, boardService, boardRenderer, commandRegistry, repository, aiPlayer,
+        new Scanner("Roland\nA left 1\n"));
+
+    engine.start();
+
+    assertEquals(GamePhase.GAME_ENDED, state.getPhase());
+    assertTrue(boardService.isGameWon("B"));
+    verifyNoInteractions(repository);
+  }
+
+  @Test
+  @DisplayName("Függőleges és pozitív irányú AI lépések is lefutnak, print esetén az AI nem lép")
+  void givenVerticalAndPositiveAiMoves_whenStartCalled_thenExecutesAfterMoveOnly() {
+    board.addVehicle(new Vehicle("1", 2, Orientation.VERTICAL, new Position(3, 5)));
+    Player scriptedAi = mock(Player.class);
+    when(scriptedAi.chooseMove(boardService))
+        .thenReturn(Optional.of(new Move("1", 1)))
+        .thenReturn(Optional.of(new Move("1", -1)))
+        .thenReturn(Optional.of(new Move("B", 1)));
+    GameEngine engine = new GameEngine(
+        state, boardService, boardRenderer, commandRegistry, null, scriptedAi,
+        new Scanner("Roland\nprint\nA left 1\nA right 1\nA left 1\nexit\n"));
+
+    engine.start();
+
+    assertEquals(new Position(2, 3), board.findVehicle("B").frontPosition());
+    assertEquals(GamePhase.EXITED, state.getPhase());
+  }
+
+  @Test
+  @DisplayName("Ha a gép nem talál érvényes lépést, döntetlennel lezárja a játékot")
+  void givenStalemateForAi_whenStartCalled_thenEndsGameAsDraw() {
+    HighScoreRepository repository = mock(HighScoreRepository.class);
+    Player noMoveAi = new RandomAiPlayer(new Random(42L)) {
+      @Override
+      public Optional<Move> chooseMove(BoardService service) {
+        return Optional.empty();
+      }
+    };
+    GameEngine engine = new GameEngine(
+        state, boardService, boardRenderer, commandRegistry, repository, noMoveAi,
+        new Scanner("Roland\nA left 1\n"));
+
+    engine.start();
+
+    assertEquals(GamePhase.GAME_ENDED, state.getPhase());
     verifyNoInteractions(repository);
   }
 }

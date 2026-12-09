@@ -8,6 +8,7 @@ import hu.nye.progtech.model.Board;
 import hu.nye.progtech.model.Orientation;
 import hu.nye.progtech.model.Position;
 import hu.nye.progtech.model.Vehicle;
+import java.util.List;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -59,5 +60,40 @@ class BoardServiceTest {
     // Elmozdítjuk 'A'-t a jobb oldali kijáraton túlra
     board.moveVehicle("A", 10);
     assertTrue(boardService.isGameWon("A"));
+  }
+
+  @Test
+  @DisplayName("Vízszintes jármű érvényes lépései megállnak akadály előtt és az élő tábla nem változik")
+  void testGetValidStepsHorizontalWithObstacleAndExit() {
+    Board smallBoard = new Board(3, 5);
+    smallBoard.addVehicle(new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(1, 2)));
+    smallBoard.addVehicle(new Vehicle("1", 2, Orientation.VERTICAL, new Position(0, 0)));
+    BoardService service = new BoardService(smallBoard);
+
+    List<Integer> validSteps = service.getValidSteps("A");
+
+    assertEquals(List.of(-1, 1, 2), validSteps);
+    assertEquals(new Position(1, 2), smallBoard.findVehicle("A").frontPosition());
+  }
+
+  @Test
+  @DisplayName("Függőleges jármű érvényes lépései a tábla határáig tartanak")
+  void testGetValidStepsVertical() {
+    Board smallBoard = new Board(4, 3);
+    smallBoard.addVehicle(new Vehicle("1", 2, Orientation.VERTICAL, new Position(1, 1)));
+    BoardService service = new BoardService(smallBoard);
+
+    List<Integer> validSteps = service.getValidSteps("1");
+
+    assertEquals(List.of(-1, 1), validSteps);
+  }
+
+  @Test
+  @DisplayName("Nem létező jármű vagy megnyert tábla esetén üres lépéslistát ad vissza")
+  void testGetValidStepsUnknownVehicleOrWonBoard() {
+    assertTrue(boardService.getValidSteps("Z").isEmpty());
+
+    board.moveVehicle("A", 10);
+    assertTrue(boardService.getValidSteps("A").isEmpty());
   }
 }
