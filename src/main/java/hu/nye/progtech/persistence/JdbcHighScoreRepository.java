@@ -7,11 +7,15 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.ArrayList;
 import java.util.List;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A High Score ranglistát H2 adatbázisban kezelő JDBC repository implementáció.
  */
 public class JdbcHighScoreRepository implements HighScoreRepository {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(JdbcHighScoreRepository.class);
 
   private final String url;
   private final String user;
@@ -40,6 +44,7 @@ public class JdbcHighScoreRepository implements HighScoreRepository {
         PreparedStatement ps = conn.prepareStatement(sql)) {
       ps.executeUpdate();
     } catch (SQLException e) {
+      LOGGER.error("Adatbázis hiba a tábla inicializálásakor.", e);
       throw new IllegalStateException("Adatbázis hiba a tábla inicializálásakor.", e);
     }
   }
@@ -60,6 +65,7 @@ public class JdbcHighScoreRepository implements HighScoreRepository {
         }
       }
     } catch (SQLException e) {
+      LOGGER.error("Adatbázis hiba a győzelem mentésekor ({}).", playerName, e);
       throw new IllegalStateException("Adatbázis hiba a győzelem mentésekor.", e);
     }
   }
@@ -75,6 +81,7 @@ public class JdbcHighScoreRepository implements HighScoreRepository {
         scores.add(new PlayerScore(rs.getString("player_name"), rs.getInt("wins")));
       }
     } catch (SQLException e) {
+      LOGGER.error("Adatbázis hiba a ranglista lekérdezésekor.", e);
       throw new IllegalStateException("Adatbázis hiba a ranglista lekérdezésekor.", e);
     }
     return scores;

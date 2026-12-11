@@ -28,7 +28,11 @@ public class MoveCommand extends Command {
     state.setLastMoveSuccessful(false);
     String vehicleId = matcher.group(1);
     String direction = matcher.group(2).toLowerCase();
-    int steps = Integer.parseInt(matcher.group(3));
+    int steps = parsePositiveSteps(matcher.group(3));
+    if (steps <= 0) {
+      System.out.println("Hiba: A lépésszám pozitív egész szám kell legyen!");
+      return;
+    }
 
     Vehicle vehicle = boardService.getBoard().findVehicle(vehicleId);
     if (vehicle == null) {
@@ -50,6 +54,15 @@ public class MoveCommand extends Command {
     }
 
     state.setLastMoveSuccessful(true);
+  }
+
+  private int parsePositiveSteps(String rawSteps) {
+    try {
+      int steps = Integer.parseInt(rawSteps);
+      return steps > 0 ? steps : -1;
+    } catch (NumberFormatException e) {
+      return -1;
+    }
   }
 
   private boolean isValidDirection(Orientation orientation, String direction) {

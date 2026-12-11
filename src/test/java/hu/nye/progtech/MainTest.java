@@ -2,8 +2,9 @@ package hu.nye.progtech;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 
+import hu.nye.progtech.persistence.HighScoreRepository;
+import hu.nye.progtech.persistence.JdbcHighScoreRepository;
 import java.io.ByteArrayInputStream;
-import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -11,16 +12,13 @@ import org.junit.jupiter.api.Test;
 class MainTest {
 
   @Test
-  @DisplayName("A Main osztály példányosítható és a main metódus lefut kilépésig")
-  void shouldRunMainAndExitCleanly() {
-    assertDoesNotThrow(Main::new);
+  @DisplayName("Az alkalmazás in-memory adatbázissal elindul és tisztán kilép")
+  void shouldRunApplicationWithInMemoryDatabaseAndExitCleanly() {
+    HighScoreRepository repository =
+        new JdbcHighScoreRepository("jdbc:h2:mem:main_test;DB_CLOSE_DELAY=-1", "sa", "");
+    ByteArrayInputStream input =
+        new ByteArrayInputStream("Roland\nexit\n".getBytes(StandardCharsets.UTF_8));
 
-    InputStream originalIn = System.in;
-    try {
-      System.setIn(new ByteArrayInputStream("Roland\nexit\n".getBytes(StandardCharsets.UTF_8)));
-      assertDoesNotThrow(() -> Main.main(new String[0]));
-    } finally {
-      System.setIn(originalIn);
-    }
+    assertDoesNotThrow(() -> Main.run(repository, input));
   }
 }

@@ -17,6 +17,7 @@ import hu.nye.progtech.service.MapFileService;
 import hu.nye.progtech.service.Player;
 import hu.nye.progtech.service.RandomAiPlayer;
 import hu.nye.progtech.ui.BoardRenderer;
+import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
 import java.util.Random;
@@ -25,16 +26,23 @@ import java.util.Scanner;
 /**
  * A Rush Hour alkalmazás belépési pontja.
  */
-public class Main {
+public final class Main {
+
+  private Main() {
+  }
 
   public static void main(String[] args) {
+    HighScoreRepository highScoreRepository =
+        new JdbcHighScoreRepository(DatabaseConfig.getInstance());
+    run(highScoreRepository, System.in);
+  }
+
+  static void run(HighScoreRepository highScoreRepository, InputStream input) {
     MapFileService mapFileService = new MapFileService();
     Board board = mapFileService.loadMapFromResource("map.txt");
     BoardService boardService = new BoardService(board);
     BoardRenderer boardRenderer = new BoardRenderer();
     GameState gameState = new GameState(board);
-    HighScoreRepository highScoreRepository =
-        new JdbcHighScoreRepository(DatabaseConfig.getInstance());
 
     CommandRegistry commandRegistry = new CommandRegistry(List.of(
         new MoveCommand(boardService),
@@ -43,17 +51,18 @@ public class Main {
         new HighScoreCommand(highScoreRepository),
         new ExitCommand()));
 
-    Scanner scanner = new Scanner(System.in, StandardCharsets.UTF_8);
     Player aiPlayer = new RandomAiPlayer(new Random());
 
-    GameEngine gameEngine = new GameEngine(
-        gameState,
-        boardService,
-        boardRenderer,
-        commandRegistry,
-        highScoreRepository,
-        aiPlayer,
-        scanner);
-    gameEngine.start();
+    try (Scanner scanner = new Scanner(input, StandardCharsets.UTF_8)) {
+      GameEngine gameEngine = new GameEngine(
+          gameState,
+          boardService,
+          boardRenderer,
+          commandRegistry,
+          highScoreRepository,
+          aiPlayer,
+          scanner);
+      gameEngine.start();
+    }
   }
 }

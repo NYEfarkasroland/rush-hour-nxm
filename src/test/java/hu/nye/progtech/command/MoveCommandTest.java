@@ -109,4 +109,17 @@ class MoveCommandTest {
     verify(boardService, never()).moveVehicle(
         ArgumentMatchers.anyString(), ArgumentMatchers.anyInt());
   }
+
+  @Test
+  @DisplayName("Nulla vagy túl nagy lépésszám esetén nem omlik össze és nem lép")
+  void testZeroOrOverflowSteps() {
+    moveCommand.apply(state, moveCommand.match("A right 0"));
+    assertFalse(state.isLastMoveSuccessful());
+
+    moveCommand.apply(state, moveCommand.match("A right 999999999999"));
+    assertFalse(state.isLastMoveSuccessful());
+
+    verify(boardService, never()).moveVehicle(
+        ArgumentMatchers.anyString(), ArgumentMatchers.anyInt());
+  }
 }
