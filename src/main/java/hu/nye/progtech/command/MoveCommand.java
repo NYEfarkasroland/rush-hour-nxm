@@ -5,6 +5,7 @@ import hu.nye.progtech.model.GameState;
 import hu.nye.progtech.model.Orientation;
 import hu.nye.progtech.model.Vehicle;
 import hu.nye.progtech.service.BoardService;
+import java.util.Locale;
 import java.util.Set;
 import java.util.regex.Matcher;
 
@@ -26,8 +27,8 @@ public class MoveCommand extends Command {
   @Override
   public void apply(GameState state, Matcher matcher) {
     state.setLastMoveSuccessful(false);
-    String vehicleId = matcher.group(1);
-    String direction = matcher.group(2).toLowerCase();
+    String vehicleId = matcher.group(1).toUpperCase(Locale.ROOT);
+    String direction = matcher.group(2).toLowerCase(Locale.ROOT);
     int steps = parsePositiveSteps(matcher.group(3));
     if (steps <= 0) {
       System.out.println("Hiba: A lépésszám pozitív egész szám kell legyen!");

@@ -70,11 +70,21 @@ class HighScoreCommandTest {
     assertTrue(output.contains("2. Anna - 1 győzelem"));
   }
 
+  @Test
+  @DisplayName("apply adatbázis-hiba esetén nem omlik össze, hanem hibaüzenetet ír ki")
+  void testApplyHandlesDatabaseError() {
+    when(highScoreRepository.findAllSorted()).thenThrow(new IllegalStateException("DB hiba"));
+
+    String output = captureApplyOutput("highscore");
+
+    assertTrue(output.contains("A ranglista jelenleg nem elérhető"));
+  }
+
   private String captureApplyOutput(String input) {
     PrintStream originalOut = System.out;
     ByteArrayOutputStream baos = new ByteArrayOutputStream();
-    try {
-      System.setOut(new PrintStream(baos, true, StandardCharsets.UTF_8));
+    try (PrintStream capture = new PrintStream(baos, true, StandardCharsets.UTF_8)) {
+      System.setOut(capture);
       Matcher matcher = highScoreCommand.match(input);
       highScoreCommand.apply(state, matcher);
     } finally {

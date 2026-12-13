@@ -96,4 +96,20 @@ class BoardServiceTest {
     board.moveVehicle("A", 10);
     assertTrue(boardService.getValidSteps("A").isEmpty());
   }
+
+  @Test
+  @DisplayName("hasAnyValidMove igazat ad mozdítható táblán, hamisat üres vagy beszorult táblán")
+  void testHasAnyValidMove() {
+    assertTrue(boardService.hasAnyValidMove());
+
+    Board emptyBoard = new Board(3, 3);
+    assertFalse(new BoardService(emptyBoard).hasAnyValidMove());
+
+    Board deadlocked = new Board(2, 4);
+    deadlocked.addVehicle(new Vehicle("C", 2, Orientation.VERTICAL, new Position(0, 0)));
+    deadlocked.addVehicle(new Vehicle("D", 2, Orientation.VERTICAL, new Position(0, 1)));
+    deadlocked.addVehicle(new Vehicle("E", 2, Orientation.VERTICAL, new Position(0, 2)));
+    deadlocked.addVehicle(new Vehicle("F", 2, Orientation.VERTICAL, new Position(0, 3)));
+    assertFalse(new BoardService(deadlocked).hasAnyValidMove());
+  }
 }

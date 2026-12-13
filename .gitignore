@@ -14,9 +14,6 @@ target/
 *.iml
 *.ipr
 
-### Agents & Local ###
-.agents/
-
 ### Eclipse ###
 .apt_generated
 .classpath
@@ -42,8 +39,6 @@ build/
 ### Mac OS ###
 .DS_Store
 
-.idea/
-.agents/
 
 ### H2 Database ###
 *.mv.db

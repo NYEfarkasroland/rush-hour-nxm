@@ -22,18 +22,15 @@ public abstract class Command {
     this.allowedPhases = EnumSet.copyOf(allowedPhases);
   }
 
-  // Megvizsgálja, hogy a beírt szöveg illeszkedik-e a parancs regex mintájára
   public Matcher match(String input) {
     Matcher matcher = pattern.matcher(input.trim());
     return matcher.matches() ? matcher : null;
   }
 
-  // Ellenőrzi, hogy az adott fázisban futtatható-e a parancs
   public boolean isApplicableInPhase(GamePhase phase) {
     return allowedPhases.contains(phase);
   }
 
-  // Maga a parancs végrehajtása a játékállapoton
   public abstract void apply(GameState state, Matcher matcher);
 
   public String getName() {

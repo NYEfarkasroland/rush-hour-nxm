@@ -75,4 +75,17 @@ class SaveCommandTest {
 
     assertEquals(GamePhase.PLAYING, state.getPhase());
   }
+
+  @Test
+  @DisplayName("Érvénytelen fájlútvonal-karakter esetén sem omlik össze a program")
+  void testApplyHandlesInvalidPathException() {
+    Board board = mapFileService.createDefaultBoard();
+    GameState state = new GameState(board);
+
+    Matcher matcher = saveCommand.match("save bad\0name.txt");
+    assertNotNull(matcher);
+    saveCommand.apply(state, matcher);
+
+    assertEquals(GamePhase.PLAYING, state.getPhase());
+  }
 }

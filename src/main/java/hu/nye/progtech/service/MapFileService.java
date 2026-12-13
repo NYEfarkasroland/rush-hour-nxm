@@ -10,6 +10,7 @@ import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
+import java.util.Locale;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -20,7 +21,6 @@ public class MapFileService {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(MapFileService.class);
 
-  // Alapértelmezett beégetett pálya, ha nincs meg a fájl
   public Board createDefaultBoard() {
     Board board = new Board();
     board.addVehicle(new Vehicle("A", 2, Orientation.HORIZONTAL, new Position(1, 0)));
@@ -31,7 +31,6 @@ public class MapFileService {
     return board;
   }
 
-  // Pálya beolvasása bármilyen szöveges forrásból (fájl vagy tesztszöveg)
   public Board readBoard(BufferedReader reader) throws IOException {
     String firstLine = reader.readLine();
     if (firstLine == null || firstLine.isBlank()) {
@@ -42,7 +41,12 @@ public class MapFileService {
     if (sizeParts.length != 2) {
       throw new IOException("Hibás táblaméret: " + firstLine);
     }
-    Board board = new Board(Integer.parseInt(sizeParts[0]), Integer.parseInt(sizeParts[1]));
+    Board board;
+    try {
+      board = new Board(Integer.parseInt(sizeParts[0]), Integer.parseInt(sizeParts[1]));
+    } catch (IllegalArgumentException e) {
+      throw new IOException("Hibás táblaméret: " + firstLine, e);
+    }
 
     String line;
     while ((line = reader.readLine()) != null) {
@@ -66,7 +70,7 @@ public class MapFileService {
     }
     try {
       return new Vehicle(
-          parts[0],
+          parts[0].toUpperCase(Locale.ROOT),
           Integer.parseInt(parts[1]),
           Orientation.valueOf(parts[2]),
           new Position(Integer.parseInt(parts[3]), Integer.parseInt(parts[4])));
@@ -93,7 +97,6 @@ public class MapFileService {
     }
   }
 
-  // Pálya elmentése szöveges formátumban
   public void saveBoard(Board board, Writer writer) throws IOException {
     writer.write(board.getRows() + " " + board.getCols() + "\n");
     // Minden jármű adatait külön sorba mentjük

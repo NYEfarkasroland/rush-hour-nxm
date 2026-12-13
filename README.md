@@ -45,7 +45,7 @@ A JaCoCo kódlefedettségi riport a build után itt érhető el: `target/site/ja
 * **Kezdőpálya:** `src/main/resources/map.txt` (ha hiányzik vagy hibás, a `MapFileService` alapértelmezett pályát tölt be `WARN` naplózással).
   * Első sor: `<sorok> <oszlopok>` (pl. `6 12`)
   * További sorok: `<id> <hossz> <HORIZONTAL|VERTICAL> <sor> <oszlop>`
-* **Adatbázis (H2 JDBC):** `src/main/resources/application.properties` (élesben fájl-alapú `jdbc:h2:./rushhour_db`, unit tesztekben in-memory H2).
+* **Adatbázis (H2 JDBC):** `src/main/resources/application.properties` (élesben fájl-alapú `jdbc:h2:./rushhour_db;AUTO_SERVER=TRUE`, unit tesztekben in-memory H2).
 * **Naplózás (SLF4J + Logback):** `src/main/resources/logback.xml`, kizárólag fájlba naplóz (`logs/rush-hour.log`), így nem zavarja a konzolos játékfelületet.
 
 ## Architektúra és tervezési minták

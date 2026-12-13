@@ -25,14 +25,21 @@ public class BoardService {
     this.board = board;
   }
 
-  // Jármű csúsztatása az aktuális táblán
   public boolean moveVehicle(String vehicleId, int steps) {
     return board.moveVehicle(vehicleId, steps);
   }
 
-  // Megvizsgálja, hogy a megadott jármű elérte-e a kijáratot (győzelem)
   public boolean isGameWon(String vehicleId) {
     return board.isGameWon(vehicleId);
+  }
+
+  public boolean hasAnyValidMove() {
+    for (Vehicle vehicle : board.getVehicles()) {
+      if (!getValidSteps(vehicle.id()).isEmpty()) {
+        return true;
+      }
+    }
+    return false;
   }
 
   public List<Integer> getValidSteps(String vehicleId) {
@@ -59,11 +66,11 @@ public class BoardService {
     for (int distance = 1; distance <= maxSpan; distance++) {
       int steps = direction * distance;
       Board probe = copyBoard();
-      if (!probe.moveVehicle(vehicle.id(), steps)) {
-        break;
+      boolean moved = probe.moveVehicle(vehicle.id(), steps);
+      if (moved) {
+        validSteps.add(steps);
       }
-      validSteps.add(steps);
-      if (probe.isGameWon(vehicle.id())) {
+      if (!moved || probe.isGameWon(vehicle.id())) {
         break;
       }
     }

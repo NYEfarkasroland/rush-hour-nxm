@@ -140,7 +140,7 @@ public class Board {
 
   private boolean canExitThrough(Vehicle vehicle, Position pos) {
     Exit exit = exits.get(vehicle.id());
-    if (exit == null) {
+    if (exit == null || pos.row() != exit.row()) {
       return false;
     }
     return exit.side() == Exit.Side.RIGHT ? pos.col() >= cols : pos.col() < 0;

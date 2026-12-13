@@ -23,6 +23,7 @@ import org.slf4j.LoggerFactory;
 public class GameEngine {
 
   private static final Logger LOGGER = LoggerFactory.getLogger(GameEngine.class);
+  private static final int MAX_PLAYER_NAME_LENGTH = 100;
 
   private final GameState state;
   private final BoardService boardService;
@@ -75,6 +76,9 @@ public class GameEngine {
     }
     String name = scanner.nextLine().trim();
     if (!name.isEmpty()) {
+      if (name.length() > MAX_PLAYER_NAME_LENGTH) {
+        name = name.substring(0, MAX_PLAYER_NAME_LENGTH);
+      }
       state.setPlayerName(name);
     }
 
@@ -87,11 +91,17 @@ public class GameEngine {
 
     // A játékhurok addig fut, amíg a játékos ki nem lép vagy valaki nem nyer
     while (!state.isExitRequested() && state.getPhase() == GamePhase.PLAYING) {
-      System.out.print("> ");
-      if (!scanner.hasNextLine()) {
-        break;
+      if (!boardService.hasAnyValidMove()) {
+        LOGGER.info("Nincs több érvényes lépés a táblán, döntetlen.");
+        System.out.println("Nincs több érvényes lépés a táblán! A játék döntetlennel véget ért.");
+        state.setPhase(GamePhase.GAME_ENDED);
+      } else {
+        System.out.print("> ");
+        if (!scanner.hasNextLine()) {
+          break;
+        }
+        processInput(scanner.nextLine().trim());
       }
-      processInput(scanner.nextLine().trim());
     }
 
     System.out.println("Viszlát, köszönjük a játékot!");
@@ -157,8 +167,13 @@ public class GameEngine {
     if (boardService.isGameWon("A")) {
       System.out.println("Gratulálunk, " + state.getPlayerName() + " nyert!");
       if (highScoreRepository != null) {
-        highScoreRepository.recordWin(state.getPlayerName());
-        HighScoreCommand.printScores(highScoreRepository.findAllSorted());
+        try {
+          highScoreRepository.recordWin(state.getPlayerName());
+          HighScoreCommand.printScores(highScoreRepository.findAllSorted());
+        } catch (IllegalStateException e) {
+          LOGGER.error("Hiba a ranglista mentésekor.", e);
+          System.out.println("Figyelem: a ranglista mentése sikertelen volt.");
+        }
       }
       state.setPhase(GamePhase.GAME_ENDED);
     } else if (boardService.isGameWon("B")) {

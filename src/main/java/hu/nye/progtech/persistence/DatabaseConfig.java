@@ -31,7 +31,7 @@ public final class DatabaseConfig {
       throw new IllegalStateException(
           "Hiba az adatbázis konfiguráció betöltésekor: " + propertiesResource, e);
     }
-    this.url = properties.getProperty("db.url", "jdbc:h2:./rushhour_db");
+    this.url = properties.getProperty("db.url", "jdbc:h2:./rushhour_db;AUTO_SERVER=TRUE");
     this.user = properties.getProperty("db.user", "sa");
     this.password = properties.getProperty("db.password", "");
   }

@@ -12,8 +12,8 @@ public record Vehicle(String id, int length, Orientation orientation, Position f
     if (id == null || id.isBlank()) {
       throw new IllegalArgumentException("A jármű azonosítója nem lehet üres!");
     }
-    if (length <= 0) {
-      throw new IllegalArgumentException("A jármű hossza pozitív kell legyen!");
+    if (length < 2) {
+      throw new IllegalArgumentException("A jármű hossza legalább 2 kell legyen!");
     }
     if (orientation == null || frontPosition == null) {
       throw new IllegalArgumentException("Az orientáció és pozíció nem lehet null!");

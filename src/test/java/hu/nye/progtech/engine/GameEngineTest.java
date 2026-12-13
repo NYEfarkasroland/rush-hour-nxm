@@ -2,6 +2,8 @@ package hu.nye.progtech.engine;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.mockito.ArgumentMatchers.anyString;
+import static org.mockito.Mockito.doThrow;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
@@ -22,11 +24,9 @@ import hu.nye.progtech.persistence.PlayerScore;
 import hu.nye.progtech.service.BoardService;
 import hu.nye.progtech.service.Move;
 import hu.nye.progtech.service.Player;
-import hu.nye.progtech.service.RandomAiPlayer;
 import hu.nye.progtech.ui.BoardRenderer;
 import java.util.List;
 import java.util.Optional;
-import java.util.Random;
 import java.util.Scanner;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -169,12 +169,7 @@ class GameEngineTest {
   @DisplayName("Ha a gép nem talál érvényes lépést, döntetlennel lezárja a játékot")
   void givenStalemateForAi_whenStartCalled_thenEndsGameAsDraw() {
     HighScoreRepository repository = mock(HighScoreRepository.class);
-    Player noMoveAi = new RandomAiPlayer(new Random(42L)) {
-      @Override
-      public Optional<Move> chooseMove(BoardService service) {
-        return Optional.empty();
-      }
-    };
+    Player noMoveAi = service -> Optional.empty();
     GameEngine engine = new GameEngine(
         state, boardService, boardRenderer, commandRegistry, repository, noMoveAi,
         new Scanner("Roland\nA left 1\n"));
@@ -183,5 +178,40 @@ class GameEngineTest {
 
     assertEquals(GamePhase.GAME_ENDED, state.getPhase());
     verifyNoInteractions(repository);
+  }
+
+  @Test
+  @DisplayName("Beszorult táblán a humán kör előtt azonnal döntetlennel zár a játék")
+  void givenDeadlockedBoard_whenStartCalled_thenEndsImmediatelyAsDraw() {
+    Board deadlocked = new Board(2, 2);
+    deadlocked.addVehicle(new Vehicle("C", 2, Orientation.VERTICAL, new Position(0, 0)));
+    deadlocked.addVehicle(new Vehicle("D", 2, Orientation.VERTICAL, new Position(0, 1)));
+    BoardService deadlockedService = new BoardService(deadlocked);
+    GameState deadlockedState = new GameState(deadlocked);
+    GameEngine engine = new GameEngine(
+        deadlockedState, deadlockedService, boardRenderer, commandRegistry,
+        new Scanner("Roland\n"));
+
+    engine.start();
+
+    assertEquals(GamePhase.GAME_ENDED, deadlockedState.getPhase());
+  }
+
+  @Test
+  @DisplayName("100 karakternél hosszabb játékosnevet levágja és DB hiba esetén sem omlik össze")
+  void givenLongPlayerNameAndDbErrorOnWin_whenStartCalled_thenTruncatesAndContinues() {
+    HighScoreRepository repository = mock(HighScoreRepository.class);
+    doThrow(new IllegalStateException("DB hiba"))
+        .when(repository).recordWin(anyString());
+    String longName = "X".repeat(120);
+    GameEngine engine = new GameEngine(
+        state, boardService, boardRenderer, commandRegistry, repository,
+        new Scanner(longName + "\nA right 3\n"));
+
+    engine.start();
+
+    assertEquals(100, state.getPlayerName().length());
+    assertEquals(GamePhase.GAME_ENDED, state.getPhase());
+    verify(repository).recordWin("X".repeat(100));
   }
 }

@@ -7,6 +7,7 @@ import java.io.IOException;
 import java.io.Writer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.InvalidPathException;
 import java.nio.file.Path;
 import java.util.EnumSet;
 import java.util.regex.Matcher;
@@ -29,8 +30,9 @@ public class SaveCommand extends Command {
 
   @Override
   public void apply(GameState state, Matcher matcher) {
-    Path targetPath = resolveSavePath(matcher.group(1));
+    String rawFileName = matcher.group(1);
     try {
+      Path targetPath = resolveSavePath(rawFileName);
       if (targetPath.getParent() != null) {
         Files.createDirectories(targetPath.getParent());
       }
@@ -38,8 +40,8 @@ public class SaveCommand extends Command {
         mapFileService.saveBoard(state.getBoard(), writer);
         System.out.println("Pálya elmentve: " + targetPath);
       }
-    } catch (IOException e) {
-      LOGGER.error("Hiba a pálya mentésekor ({}): {}", targetPath, e.getMessage(), e);
+    } catch (IOException | InvalidPathException e) {
+      LOGGER.error("Hiba a pálya mentésekor ({}): {}", rawFileName, e.getMessage(), e);
       System.out.println("Hiba a pálya mentésekor: " + e.getMessage());
     }
   }

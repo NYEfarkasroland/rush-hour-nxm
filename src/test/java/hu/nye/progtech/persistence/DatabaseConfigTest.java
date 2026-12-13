@@ -16,7 +16,7 @@ class DatabaseConfigTest {
     DatabaseConfig second = DatabaseConfig.getInstance();
 
     assertSame(first, second);
-    assertEquals("jdbc:h2:./rushhour_db", first.getUrl());
+    assertEquals("jdbc:h2:./rushhour_db;AUTO_SERVER=TRUE", first.getUrl());
     assertEquals("sa", first.getUser());
     assertEquals("", first.getPassword());
   }

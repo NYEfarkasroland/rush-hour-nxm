@@ -23,7 +23,9 @@ class CommandRegistryTest {
     }
 
     @Override
-    public void apply(GameState state, Matcher matcher) {}
+    public void apply(GameState state, Matcher matcher) {
+      // Dummy implementation
+    }
   }
 
   private Command playCommand;

@@ -72,6 +72,8 @@ class VehicleTest {
     assertThrows(IllegalArgumentException.class,
         () -> new Vehicle("A", 0, Orientation.HORIZONTAL, pos));
     assertThrows(IllegalArgumentException.class,
+        () -> new Vehicle("A", 1, Orientation.HORIZONTAL, pos));
+    assertThrows(IllegalArgumentException.class,
         () -> new Vehicle("A", 2, null, pos));
     assertThrows(IllegalArgumentException.class,
         () -> new Vehicle("A", 2, Orientation.HORIZONTAL, null));

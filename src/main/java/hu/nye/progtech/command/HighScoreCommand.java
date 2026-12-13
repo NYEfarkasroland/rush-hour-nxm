@@ -7,11 +7,15 @@ import hu.nye.progtech.persistence.PlayerScore;
 import java.util.EnumSet;
 import java.util.List;
 import java.util.regex.Matcher;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 
 /**
  * A játékosok győzelmi ranglistáját megjelenítő parancs.
  */
 public class HighScoreCommand extends Command {
+
+  private static final Logger LOGGER = LoggerFactory.getLogger(HighScoreCommand.class);
 
   private final HighScoreRepository highScoreRepository;
 
@@ -22,7 +26,12 @@ public class HighScoreCommand extends Command {
 
   @Override
   public void apply(GameState state, Matcher matcher) {
-    printScores(highScoreRepository.findAllSorted());
+    try {
+      printScores(highScoreRepository.findAllSorted());
+    } catch (IllegalStateException e) {
+      LOGGER.error("Hiba a ranglista lekérdezésekor.", e);
+      System.out.println("Hiba: A ranglista jelenleg nem elérhető.");
+    }
   }
 
   public static void printScores(List<PlayerScore> scores) {

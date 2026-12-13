@@ -40,10 +40,11 @@ class MapFileServiceTest {
   @Test
   @DisplayName("Szöveges bemenet sikeres beolvasása táblává")
   void testReadBoardSuccessful() throws IOException {
-    String input =
-        "4 6\n"
-        + "A 2 HORIZONTAL 1 0\n"
-        + "1 2 VERTICAL 0 3\n";
+    String input = """
+        4 6
+        A 2 HORIZONTAL 1 0
+        1 2 VERTICAL 0 3
+        """;
 
     BufferedReader reader = new BufferedReader(new StringReader(input));
     Board board = service.readBoard(reader);
@@ -69,13 +70,19 @@ class MapFileServiceTest {
   @DisplayName("Hibás formátumú vagy lelógó járműsor esetén IOException kivételt dob")
   void testReadBoardInvalidLinesThrowException() {
     BufferedReader badHeader = new BufferedReader(new StringReader("6\n"));
+    BufferedReader nonNumericHeader = new BufferedReader(new StringReader("abc def\n"));
+    BufferedReader zeroSizeHeader = new BufferedReader(new StringReader("0 12\n"));
     BufferedReader badFormat = new BufferedReader(new StringReader("6 6\nA 2 HORIZONTAL\n"));
     BufferedReader badOrientation = new BufferedReader(new StringReader("6 6\nA 2 DIAGONAL 1 1\n"));
+    BufferedReader oneByOneVehicle = new BufferedReader(new StringReader("6 6\nA 1 HORIZONTAL 1 1\n"));
     BufferedReader outOfBounds = new BufferedReader(new StringReader("6 6\nA 3 HORIZONTAL 0 5\n"));
 
     assertThrows(IOException.class, () -> service.readBoard(badHeader));
+    assertThrows(IOException.class, () -> service.readBoard(nonNumericHeader));
+    assertThrows(IOException.class, () -> service.readBoard(zeroSizeHeader));
     assertThrows(IOException.class, () -> service.readBoard(badFormat));
     assertThrows(IOException.class, () -> service.readBoard(badOrientation));
+    assertThrows(IOException.class, () -> service.readBoard(oneByOneVehicle));
     assertThrows(IOException.class, () -> service.readBoard(outOfBounds));
   }
 
