@@ -69,10 +69,15 @@ public class MapFileService {
       throw new IOException("Hibás pályasor: " + line);
     }
     try {
+      String id = parts[0].toUpperCase(Locale.ROOT);
+      Orientation orientation = Orientation.valueOf(parts[2]);
+      if (("A".equals(id) || "B".equals(id)) && orientation == Orientation.VERTICAL) {
+        throw new IOException("A céljárművek (A, B) csak vízszintesek lehetnek: " + line);
+      }
       return new Vehicle(
-          parts[0].toUpperCase(Locale.ROOT),
+          id,
           Integer.parseInt(parts[1]),
-          Orientation.valueOf(parts[2]),
+          orientation,
           new Position(Integer.parseInt(parts[3]), Integer.parseInt(parts[4])));
     } catch (IllegalArgumentException e) {
       throw new IOException("Hibás járműadat a pályasorban: " + line, e);

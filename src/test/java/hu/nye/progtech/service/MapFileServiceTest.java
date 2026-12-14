@@ -87,6 +87,16 @@ class MapFileServiceTest {
   }
 
   @Test
+  @DisplayName("Függőleges céljármű (A vagy B) esetén IOException kivételt dob")
+  void testReadBoardVerticalTargetVehicleThrowsException() {
+    BufferedReader verticalA = new BufferedReader(new StringReader("6 6\nA 2 VERTICAL 1 1\n"));
+    BufferedReader verticalB = new BufferedReader(new StringReader("6 6\nB 2 VERTICAL 1 1\n"));
+
+    assertThrows(IOException.class, () -> service.readBoard(verticalA));
+    assertThrows(IOException.class, () -> service.readBoard(verticalB));
+  }
+
+  @Test
   @DisplayName("Létező resource fájl (map.txt) sikeres betöltése")
   void testLoadMapFromResourceExisting() {
     Board board = service.loadMapFromResource("map.txt");
