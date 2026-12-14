@@ -87,7 +87,7 @@ public class GameEngine {
     System.out.print(boardRenderer.render(boardService.getBoard()));
     System.out.println(
         "Parancsok: <jármű> <left|right|up|down> <lépés> (pl. A right 2), "
-            + "save <fájl>, highscore, print, exit");
+            + "save <fájl>, load <fájl>, highscore, print, exit");
 
     // A játékhurok addig fut, amíg a játékos ki nem lép vagy valaki nem nyer
     while (!state.isExitRequested() && state.getPhase() == GamePhase.PLAYING) {
@@ -118,7 +118,8 @@ public class GameEngine {
     if (matched == null) {
       LOGGER.warn("Ismeretlen parancs: {}", input);
       System.out.println(
-          "Hiba: Ismeretlen parancs! (Példa: A right 2, save map.txt, highscore, print, exit)");
+          "Hiba: Ismeretlen parancs! "
+              + "(Példa: A right 2, save map.txt, load map.txt, highscore, print, exit)");
       return;
     }
 

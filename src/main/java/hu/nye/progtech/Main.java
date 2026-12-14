@@ -3,6 +3,7 @@ package hu.nye.progtech;
 import hu.nye.progtech.command.CommandRegistry;
 import hu.nye.progtech.command.ExitCommand;
 import hu.nye.progtech.command.HighScoreCommand;
+import hu.nye.progtech.command.LoadCommand;
 import hu.nye.progtech.command.MoveCommand;
 import hu.nye.progtech.command.PrintCommand;
 import hu.nye.progtech.command.SaveCommand;
@@ -48,6 +49,7 @@ public final class Main {
         new MoveCommand(boardService),
         new PrintCommand(boardRenderer),
         new SaveCommand(mapFileService),
+        new LoadCommand(mapFileService, boardService, boardRenderer),
         new HighScoreCommand(highScoreRepository),
         new ExitCommand()));
 

@@ -36,6 +36,7 @@ A JaCoCo kódlefedettségi riport a build után itt érhető el: `target/site/ja
 | :--- | :--- | :--- |
 | `<jármű> <irány> <lépés>` | `A right 2`, `1 down 1` | Jármű elcsúsztatása (`left`, `right`, `up`, `down`) |
 | `save <fájl>` | `save palya.txt` | Aktuális tábla mentése (`saves/` mappába vagy megadott útvonalra) |
+| `load <fájl>` | `load palya.txt` | Elmentett tábla visszatöltése (`saves/` mappából vagy megadott útvonalról) |
 | `highscore` / `high-score` | `highscore` | Mentett győzelmi ranglista megjelenítése |
 | `print` | `print` | Tábla újbóli kirajzolása |
 | `exit` | `exit` | Kilépés a játékból |
@@ -52,7 +53,7 @@ A JaCoCo kódlefedettségi riport a build után itt érhető el: `target/site/ja
 
 * `hu.nye.progtech.model`: immutábilis értékobjektumok (`Position`, `Vehicle`, `Exit` Java `record`-ok), `Orientation`, `Board`, `GamePhase`, `GameState`
 * `hu.nye.progtech.service`: `BoardService`, `MapFileService`, valamint a **GoF Strategy** minta (`Player`, `RandomAiPlayer`, `Move`)
-* `hu.nye.progtech.command`: **GoF Command** minta (`Command`, `CommandRegistry`, `MoveCommand`, `SaveCommand`, `PrintCommand`, `HighScoreCommand`, `ExitCommand`)
+* `hu.nye.progtech.command`: **GoF Command** minta (`Command`, `CommandRegistry`, `MoveCommand`, `SaveCommand`, `LoadCommand`, `PrintCommand`, `HighScoreCommand`, `ExitCommand`)
 * `hu.nye.progtech.engine`: `GameEngine` (fő REPL ciklus, körváltás és győzelem/patthelyzet kezelés)
 * `hu.nye.progtech.persistence`: **GoF Singleton** (`DatabaseConfig`), `HighScoreRepository`, `JdbcHighScoreRepository` (`PreparedStatement`, `try-with-resources`)
 * `hu.nye.progtech.ui`: `BoardRenderer`
